@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光影交织 - 电影/动漫推荐墙</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #FFD700;
+            --purple: #9B59B6;
+            --pink: #FF6B9D;
+            --blue: #3498DB;
+            --red: #E74C3C;
+            --dark-bg: #1a1a2e;
+            --card-bg: #16213e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        .header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #FFD700, #FF6B9D, #3498DB);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: -200% center; }
+            50% { background-position: 200% center; }
+        }
+
+        .tag-filters {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .tag-btn {
+            padding: 10px 24px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-btn.active {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .tag-all {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tag-must-watch {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #1a1a2e;
+        }
+
+        .tag-hidden-gem {
+            background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%);
+            color: white;
+        }
+
+        .tag-healing {
+            background: linear-gradient(135deg, #FF6B9D 0%, #C44569 100%);
+            color: white;
+        }
+
+        .tag-mind-blowing {
+            background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%);
+            color: white;
+        }
+
+        .tag-exciting {
+            background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+            color: white;
+        }
+
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+        }
+
+        .card-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 40%, rgba(22,33,62,0.9) 100%);
+        }
+
+        .card-tags {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .card-tag {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .card-type {
+            font-size: 0.85rem;
+            color: #FFD700;
+            margin-bottom: 12px;
+            display: block;
+            font-weight: 500;
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #FFD700;
+        }
+
+        .card-rating svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1200px) {
+            .recommendation-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header p {
+                font-size: 0.95rem;
+            }
+
+            .tag-filters {
+                gap: 8px;
+            }
+
+            .tag-btn {
+                padding: 8px 18px;
+                font-size: 0.9rem;
+            }
+
+            .recommendation-grid {
+                grid-template-columns: 1fr;
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .card-image {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>光影交织，故事永恒</h1>
+        <p>Discover Your Next Favorite · 发现你的下一部挚爱</p>
+    </header>
+
+    <div class="tag-filters">
+        <button class="tag-btn tag-all active" data-tag="all">
+            <span>🎬</span> 全部佳作
+        </button>
+        <button class="tag-btn tag-must-watch" data-tag="must-watch">
+            <span>⭐</span> 入坑必看
+        </button>
+        <button class="tag-btn tag-hidden-gem" data-tag="hidden-gem">
+            <span>💎</span> 冷门神作
+        </button>
+        <button class="tag-btn tag-healing" data-tag="healing">
+            <span>🌸</span> 治愈良药
+        </button>
+        <button class="tag-btn tag-mind-blowing" data-tag="mind-blowing">
+            <span>🧠</span> 烧脑神作
+        </button>
+        <button class="tag-btn tag-exciting" data-tag="exciting">
+            <span>🔥</span> 热血沸腾
+        </button>
+    </div>
+
+    <main class="recommendation-grid" id="recommendationGrid">
+        <!-- 卡片将通过JS动态生成 -->
+    </main>
+
+    <footer class="footer">
+        <p>用心推荐每一部值得被看见的作品 ✨</p>
+    </footer>
+
+    <script>
+        // 推荐作品数据
+        const recommendations = [
+            {
+                id: 1,
+                title: '进击的巨人',
+                type: '动画/热血/2013',
+                description: '史诗级世界观，剧情神反转，人类抗争的悲壮史诗',
+                rating: 9.9,
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=anime%20attack%20on%20titan%20giant%20battle%20epic%20dark%20fantasy&image_size=landscape_4_3',
+                tags: ['must-watch', 'exciting'],
+                tagLabels: ['入坑必看', '热血沸腾'],
+                sortPriority: 1
+            },
+            {
+                id: 2,
+                title: '星际穿越',
+                type: '电影/科幻/2014',
+                description: '诺兰神作，硬核科幻与父女深情的完美融合',
+                rating: 9.4,
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=interstellar%20space%20black%20hole%20astronaut%20sci-fi%20epic&image_size=landscape_4_3',
+                tags: ['must-watch', 'mind-blowing'],
+                tagLabels: ['入坑必看', '烧脑神作'],
+                sortPriority: 2
+            },
+            {
+                id: 3,
+                title: '四月是你的谎言',
+                type: '动画/治愈/2014',
+                description: '音乐与青春的绝唱，笑着流泪的治愈故事',
+                rating: 9.2,
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=anime%20piano%20violin%20cherry%20blossom%20romantic%20sad&image_size=landscape_4_3',
+                tags: ['healing'],
+                tagLabels: ['治愈良药'],
+                sortPriority: 3
+            },
+            {
+                id: 4,
+                title: '岁月的童话',
+                type: '动画/治愈/1991',
+                description: '吉卜力治愈神作，平淡日常中藏着温暖与成长',
+                rating: 9.1,
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=ghibli%20style%20countryside%20anime%20nostalgic%20peaceful&image_size=landscape_4_3',
+                tags: ['healing'],
+                tagLabels: ['治愈良药'],
+                sortPriority: 4
+            },
+            {
+                id: 5,
+                title: '寄生虫',
+                type: '电影/悬疑/2019',
+                description: '奥斯卡最佳影片，阶层讽刺与悬疑反转完美结合',
+                rating: 9.0,
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=parasite%20movie%20dark%20thriller%20class%20divide%20mysterious&image_size=landscape_4_3',
+                tags: ['mind-blowing'],
+                tagLabels: ['烧脑神作'],
+                sortPriority: 5
+            },
+            {
+                id: 6,
+                title: '利刃出鞘',
+                type: '电影/悬疑/2019',
+                description: '阿加莎式推理，全员恶人设定，反转不断',
+                rating: 8.6,
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=mystery%20detective%20mansion%20knife%20classic%20whodunit&image_size=landscape_4_3',
+                tags: ['mind-blowing'],
+                tagLabels: ['烧脑神作'],
+                sortPriority: 6
+            },
+            {
+                id: 7,
+                title: '玲音',
+                type: '动画/科幻/1998',
+                description: '实验性动画先驱，意识流叙事的巅峰之作',
+                rating: 8.8,
+                image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=serial%20experiments%20lain%20cyberpunk%20digital%20surreal%20anime&image_size=landscape_4_3',
+                tags: ['hidden-gem'],
+                tagLabels: ['冷门神作'],
+                sortPriority: 7
+            }
+        ];
+
+        // 获取标签颜色映射
+        const tagColors = {
+            'must-watch': 'background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #1a1a2e;',
+            'hidden-gem': 'background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); color: white;',
+            'healing': 'background: linear-gradient(135deg, #FF6B9D 0%, #C44569 100%); color: white;',
+            'mind-blowing': 'background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%); color: white;',
+            'exciting': 'background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%); color: white;'
+        };
+
+        // 渲染卡片
+        function renderCards(filteredData) {
+            const grid = document.getElementById('recommendationGrid');
+            grid.innerHTML = '';
+
+            if (filteredData.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
+                        <p style="color: #a0a0a0; font-size: 1.4rem; margin-bottom: 10px;">暂无匹配作品</p>
+                        <p style="color: #666; font-size: 1rem;">试试其他分类吧~</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                // 生成标签HTML
+                const tagsHTML = item.tags.map((tag, index) => 
+                    `<span class="card-tag" style="${tagColors[tag]}">${item.tagLabels[index]}</span>`
+                ).join('');
+
+                card.innerHTML = `
+                    <div class="card-image" style="background-image: url('${item.image}')">
+                        <div class="card-tags">${tagsHTML}</div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="card-title">${item.title}</h3>
+                        <span class="card-type">${item.type}</span>
+                        <p class="card-desc">${item.description}</p>
+                        <div class="card-rating">
+                            <svg viewBox="0 0 24 24" fill="#FFD700">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                            </svg>
+                            ${item.rating}
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+                
+                // 添加加载动画
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease-out';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        }
+
+        // 初始渲染全部作品，按综合推荐度排序
+        renderCards(recommendations.sort((a, b) => a.sortPriority - b.sortPriority));
+
+        // 标签筛选功能
+        const tagButtons = document.querySelectorAll('.tag-btn');
+        tagButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 移除所有按钮的active状态
+                tagButtons.forEach(b => b.classList.remove('active'));
+                // 添加当前按钮的active状态
+                btn.classList.add('active');
+
+                const tag = btn.dataset.tag;
+                
+                if (tag === 'all') {
+                    // 显示全部，按综合推荐度排序
+                    renderCards(recommendations.sort((a, b) => a.sortPriority - b.sortPriority));
+                } else {
+                    // 筛选对应标签的作品，按评分排序
+                    const filtered = recommendations
+                        .filter(item => item.tags.includes(tag))
+                        .sort((a, b) => b.rating - a.rating);
+                    renderCards(filtered);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
